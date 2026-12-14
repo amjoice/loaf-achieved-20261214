@@ -1,27 +1,34 @@
-"""Loaf Achieved: a flour-dusted robot's first sourdough.
+"""Deliver the finished Loaf Achieved illustration.
 
-Writes the entry picture to /output/entry.png. The picture is a
-pre-rendered 1024x1024 PNG shipped in this repository: a tiny earnest
-kitchen robot, dusted head-to-toe in flour, one glowing eye squinting
-with pride, hoisting a board whose lopsided sourdough sags and spills
-dough over the edge. Stdlib only, so it runs in the plain grading
-sandbox.
+The artwork shows a small kitchen automaton, powdered white with flour,
+proudly lifting a wooden board. Its first sourdough leans heavily to one
+side and slumps over the rim, while one bright eye narrows in triumph.
+A ready-made square PNG travels with this repository; this launcher
+simply places a copy where the grader expects to find it. Only Python's
+standard library is used, matching the bare grading environment.
 """
 
-import os
+from pathlib import Path
 import shutil
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, "entry.png")
+REPO_ROOT = Path(__file__).resolve().parent
+ARTWORK = REPO_ROOT / "entry.png"
 
 
-def main():
-    out_dir = "/output" if os.path.isdir("/output") else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    dest = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(SOURCE, dest)
-    print(f"wrote {dest} ({os.path.getsize(dest)} bytes)")
+def choose_destination() -> Path:
+    preferred = Path("/output")
+    folder = preferred if preferred.is_dir() else Path("output")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.png"
+
+
+def deliver_picture() -> Path:
+    target = choose_destination()
+    shutil.copyfile(ARTWORK, target)
+    size = target.stat().st_size
+    print(f"delivered {target} [{size} bytes]")
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    deliver_picture()
